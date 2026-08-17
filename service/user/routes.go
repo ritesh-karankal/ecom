@@ -1,16 +1,25 @@
 package user
 
 import (
+	"fmt"
 	"net/http"
 	"github.com/gorilla/mux"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/ritesh-karankal/ecom/utils"
+	"github.com/ritesh-karankal/ecom/service/auth"
+	"github.com/ritesh-karankal/ecom/types"
+
 )
 
 type Handler struct {
-
+	store types.UserStore
 }
 
-func NewHandler() *Handler {
-	return &Handler{}
+func NewHandler(store types.UserStore) *Handler {
+	return &Handler{
+		store: store,
+	}
 }
 
 func (h *Handler) RegisterRoutes(router *mux.Router) {
@@ -26,7 +35,7 @@ func (h *Handler) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleRegister(w http.ResponseWriter, r *http.Request) {
 	// get JSON payload
-	var payload types.RegisterUserPayload
+	var user types.RegisterUserPayload
 	if err := utils.ParseJSON(r, &user); err != nil {
 		utils.WriteError(w, http.StatusBadRequest, err)
 		return
