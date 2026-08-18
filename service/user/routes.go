@@ -41,17 +41,20 @@ func (h *Handler) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// validate the payload
 	if err := utils.Validate.Struct(user); err != nil {
 		errors := err.(validator.ValidationErrors)
 		utils.WriteError(w, http.StatusBadRequest, fmt.Errorf("invalid payload:  %v", errors))
 		return
 	}
+
 	// check if the user exists
 	_, err := h.store.GetUserByEmail(user.Email)
 	if err == nil {
 		utils.WriteError(w, http.StatusBadRequest, fmt.Errorf("user with email %s already exists", user.Email))
 		return
 	}
+	
 	// if it does not we create the new user
 	hashedPassword, err := auth.HashPassword(user.Password)
 	if err != nil {
