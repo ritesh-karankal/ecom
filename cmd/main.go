@@ -11,7 +11,7 @@ import (
 )
 func main() {
 
-	db, err := db.NewMySQLStorage(mysql.Config {
+	db, err := db.NewMySQLStorage(mysql.Config{
 		User:                 config.Envs.DBUser,
 		Passwd:               config.Envs.DBPassword,
 		Addr:                 config.Envs.DBAddress,
@@ -28,7 +28,7 @@ func main() {
 	initStorage(db)
 
 	server := api.NewAPIServer(":8080", db)
-	if err := server.Run(); err !=  nil {
+	if err := server.Run(); err != nil {
 		log.Fatal(err)
 	}
 }
