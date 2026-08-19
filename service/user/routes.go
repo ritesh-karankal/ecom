@@ -9,6 +9,7 @@ import (
 	"github.com/ritesh-karankal/ecom/utils"
 	"github.com/ritesh-karankal/ecom/service/auth"
 	"github.com/ritesh-karankal/ecom/types"
+	"github.com/ritesh-karankal/ecom/config"
 
 )
 
@@ -44,16 +45,25 @@ func (h *Handler) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	u, err := h.store.GetUserByEmail(user.Email) 
+	u, err := h.store.GetUserByEmail(user.Email)
 	if err != nil {
-		utils.WriteError(w, http.StatusBadRequest, fmt.Errorf("not found, ivalid email or password"))
-		return
-	}
-
-	if !auth.ComaparePasswords(u.Password, []byte(user.Password)){
 		utils.WriteError(w, http.StatusBadRequest, fmt.Errorf("not found, invalid email or password"))
 		return
 	}
+
+	if !auth.ComaparePasswords(u.Password, []byte(user.Password)) {
+		utils.WriteError(w, http.StatusBadRequest, fmt.Errorf("not found, invalid email or password"))
+		return
+	}
+
+	secret := []byte(config.Envs.JWTSecret)
+	token, err := auth.CreateJWT(secret, u.ID)
+	if err != nil {
+		utils.WriteError(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	utils.WriteJSON(w, http.StatusOK, map[string]string{"token": token})
 }
 
 func (h *Handler) handleRegister(w http.ResponseWriter, r *http.Request) {
